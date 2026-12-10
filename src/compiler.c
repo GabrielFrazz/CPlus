@@ -15,7 +15,7 @@ typedef struct Symbol {
 typedef struct Function {
     Node *decl;
     const char *label;
-    Symbol *params; /* na ordem do fonte */
+    Symbol *params; 
     struct Function *next;
 } Function;
 
@@ -98,8 +98,7 @@ static void mark(const char *target) { emit("label", NULL, NULL, target); }
 static void jump(const char *target) { emit("jump", NULL, NULL, target); }
 static void move(const char *value, const char *dest) { emit("copy", value, NULL, dest); }
 
-/* Reduz operandos imediatos do passo para detectar, por exemplo, step (2 - 2).
-   Calculos em 64 bits evitam overflow em C antes de reduzir para 32 bits. */
+
 static const char *constant_operation(const char *op, int64_t a, int64_t b)
 {
     int64_t value;
@@ -153,6 +152,7 @@ static const char *lookup(Node *n)
 {
     for (Symbol *s = symbols; s; s = s->next)
         if (equal(s->name, n->text)) return s->place;
+
     error(n, "variavel %s nao declarada", n->text);
     return NULL;
 }
@@ -184,14 +184,15 @@ static const char *call(Node *n)
     }
     if (p) error(n, "faltam argumentos para %s", n->text);
 
-    /* CALL empilha seu proprio retorno acima dos valores salvos. */
     Slot *restore = NULL;
     for (Slot *s = frame; s; s = s->next) {
         initialize_at_start(s->name);
         emit("push", s->name, NULL, NULL);
         add_slot(&restore, s->name);
     }
+
     for (Symbol *c = copies; c; c = c->next) move(c->name, c->place);
+
     const char *result = operation("call", f->label, NULL);
     for (Slot *s = restore; s; s = s->next) emit("pop", NULL, NULL, s->name);
     return result;
@@ -201,14 +202,19 @@ static const char *logical(Node *n)
 {
     int is_and = equal(n->text, "&&");
     const char *result = slot("t"), *end = label();
+
     move(is_and ? "#0" : "#1", result);
+
     const char *branch = is_and ? "jz" : "jnz";
     const char *left = expression(n->first);
+
     emit(branch, left, NULL, end);
     const char *right = expression(n->last);
     emit(branch, right, NULL, end);
+
     move(is_and ? "#1" : "#0", result);
     mark(end);
+
     if (evaluating_step && left[0] == '#') {
         int truth = !equal(left, "#0");
         if (truth != is_and) return truth ? "#1" : "#0";
@@ -223,6 +229,7 @@ static const char *match(Node *n)
     const char *key = operation("copy", selector, NULL);
     const char *selected = NULL;
     const char *result = slot("t"), *end = label();
+
     for (Node *c = n->first->next->first; c; c = c->next) {
         const char *skip = label();
         const char *literal = expression(c->first);
@@ -233,13 +240,17 @@ static const char *match(Node *n)
         jump(end);
         mark(skip);
     }
+
     const char *fallback = expression(n->last);
+
     move(fallback, result);
     mark(end);
+
     if (evaluating_step && selector[0] == '#') {
         const char *value = selected ? selected : fallback;
         if (value[0] == '#') return value;
     }
+
     return result;
 }
 
@@ -261,16 +272,21 @@ static const char *expression(Node *n)
     if (equal(n->kind, "id")) return lookup(n);
     if (equal(n->kind, "call")) return call(n);
     if (equal(n->kind, "match")) return match(n);
+
     if (equal(n->kind, "unary")) {
         if (equal(n->text, "-") && equal(n->first->kind, "int")) return integer(n->first, 1);
         return operation(equal(n->text, "-") ? "-" : "==", "#0", expression(n->first));
     }
+
     if (equal(n->text, "&&") || equal(n->text, "||")) return logical(n);
+
     const char *left = expression(n->first);
-    /* A direita pode chamar uma funcao que altera uma global da esquerda. */
+
     if (equal(n->first->kind, "id") && n->first->text[0] >= 'A' && n->first->text[0] <= 'Z')
         left = operation("copy", left, NULL);
+
     const char *right = expression(n->last);
+
     return operation(n->text, left, right);
 }
 
@@ -279,18 +295,24 @@ static void for_loop(Node *n)
     uses_for = 1;
     const char *index = lookup(n);
     Node *start = n->first, *limit = start->next, *stride = limit->next;
+
     const char *initial = operation("copy", expression(start), NULL);
     const char *bound = operation("copy", expression(limit), NULL);
+
     evaluating_step = 1;
     const char *step = expression(stride);
     evaluating_step = 0;
+
     if (equal(step, "#0")) error(stride, "passo zero no for");
     step = operation("copy", step, NULL);
+
     const char *test = label(), *down = label(), *body = label(), *end = label();
+
     emit("jz", step, NULL, "ERRO_PASSO");
     move(initial, index);
     mark(test);
     const char *descending = operation("<", step, "#0");
+
     emit("jnz", descending, NULL, down);
     emit("jnz", operation(">", index, bound), NULL, end);
     jump(body);
@@ -298,9 +320,10 @@ static void for_loop(Node *n)
     emit("jnz", operation("<", index, bound), NULL, end);
     mark(body);
     statement(n->last);
+
     const char *next = operation("+", index, step);
-    /* Um incremento que ultrapassa o intervalo de 32 bits encerra o laco. */
     const char *wrapped = operation("<", next, index);
+
     emit("jnz", operation("!=", wrapped, descending), NULL, end);
     move(next, index);
     jump(test);
@@ -409,7 +432,6 @@ int compile_program(const char *path)
         emit("halt", NULL, NULL, NULL);
     }
 
-    /* A memoria nomeada comeca definida mesmo em caminhos de controle distintos. */
     Quad *body = first;
     first = last = NULL;
     if (uses_for) move("#0", "erro_passo");

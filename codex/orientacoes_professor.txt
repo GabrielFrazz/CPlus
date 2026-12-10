@@ -1,7 +1,0 @@
-O compilador desenvolvido deverá realizar, de forma independente do simulador, todas as etapas de tradução do programa: análise léxica, análise sintática, análise semântica, geração de código intermediário e geração de código-alvo.
-
-Como resultado, o compilador deverá gerar automaticamente um arquivo contendo instruções Assembly compatíveis com a máquina hipotética utilizada na disciplina.
-
-O Simulador da Máquina Hipotética do Aho, disponibilizado no Moodle, será utilizado exclusivamente para executar e validar o código-alvo gerado pelo compilador, não participando de nenhuma das etapas de tradução.
-
-OBS: enviem, para cada dupla, um arquivo zip contendo o código (.l, .y, geração de código alvo e os exemplos resolvidos). Adicione um arquivo .pdf SEPARADO (fora do .zip) contendo o relatório.

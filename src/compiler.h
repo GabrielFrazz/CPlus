@@ -3,7 +3,6 @@
 
 #include <stdio.h>
 
-/* Cada producao guarda os filhos na ordem em que aparecem no fonte. */
 typedef struct Node Node;
 struct Node {
     const char *kind, *text;

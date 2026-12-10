@@ -11,16 +11,26 @@ static int is(const char *a, const char *b) { return strcmp(a, b) == 0; }
 static void assembly(FILE *out, const Quad *q)
 {
     const char *op = q->op;
+
     if (is(op, "label")) fprintf(out, "%s:\n", q->dest);
+
     else if (is(op, "jump")) fprintf(out, "BR %s\n", q->dest);
+
     else if (is(op, "jz") || is(op, "jnz"))
         fprintf(out, "LD R1, %s\n%s R1, %s\n", q->a, is(op, "jz") ? "BEQZ" : "BNEZ", q->dest);
+
     else if (is(op, "halt")) fputs("HALT\n", out);
+
     else if (is(op, "call")) fprintf(out, "CALL %s\nST %s, R0\n", q->a, q->dest);
+
     else if (is(op, "ret")) fprintf(out, "LD R0, %s\nRET\n", q->a);
+
     else if (is(op, "push")) fprintf(out, "LD R1, %s\nPUSH R1\n", q->a);
+
     else if (is(op, "pop")) fprintf(out, "POP R1\nST %s, R1\n", q->dest);
+
     else if (is(op, "copy")) fprintf(out, "LD R1, %s\nST %s, R1\n", q->a, q->dest);
+
     else {
         static const struct {
             const char *op, *instruction;
@@ -31,15 +41,22 @@ static void assembly(FILE *out, const Quad *q)
             {"<","SLT",0,0}, {">","SLT",1,0}, {"<=","SLT",1,1}, {">=","SLT",0,1}
         };
         for (size_t i = 0; i < sizeof(rules)/sizeof(rules[0]); ++i) {
+
             if (!is(op, rules[i].op)) continue;
+
             fprintf(out, "LD R1, %s\nLD R2, %s\n%s R3, R1, R2\n",
                     rules[i].swap ? q->b : q->a, rules[i].swap ? q->a : q->b,
                     rules[i].instruction);
+
             if (rules[i].invert) fputs("LD R2, #0\nSEQ R3, R3, R2\n", out);
+
             fprintf(out, "ST %s, R3\n", q->dest);
+
             return;
         }
+
         fprintf(stderr, "Operacao intermediaria desconhecida: %s\n", op);
+        
         abort();
     }
 }
