@@ -405,13 +405,19 @@ static void declare_top(Node *n)
 int compile_program(const char *path)
 {
     if (setjmp(semantic_failure)) return 4;
+
     for (Node *n = program->first; n; n = n->next) declare_top(n);
+
     Function *entry = function("iniciarPrograma");
+
     if (!entry || entry->params) error(program, "esperada funcao iniciarPrograma() sem parametros");
+
     for (Node *n = program->first; n; n = n->next)
         if (equal(n->kind, "var") && n->first) move(expression(n->first), lookup(n));
+
     emit("call", entry->label, NULL, "resultado");
     emit("halt", NULL, NULL, NULL);
+    
     for (Function *f = functions; f; f = f->next) {
         current = f;
         scope_start = symbols;
