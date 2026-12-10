@@ -1,0 +1,10 @@
+// Resultado esperado: 8. O segundo e o terceiro valores empatam.
+func iniciarPrograma() {
+    var a = 3;
+    var b = 8;
+    var c = 8;
+    var maior = a;
+    if (b > maior) { maior = b; }
+    if (c > maior) { maior = c; }
+    return maior;
+}

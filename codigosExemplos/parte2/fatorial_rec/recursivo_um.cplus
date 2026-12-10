@@ -1,0 +1,10 @@
+// Resultado esperado: 1. Para n = 1, o guard encerra a chamada antes de calcular n - 1.
+func iniciarPrograma() {
+    var n = 1;
+    return calcularFatorial(n);
+}
+
+func calcularFatorial(n) {
+    guard (n > 1) else return 1;
+    return n * calcularFatorial(n - 1);
+}

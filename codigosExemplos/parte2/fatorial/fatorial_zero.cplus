@@ -1,0 +1,10 @@
+// Resultado esperado: 1, pois 0! = 1.
+func iniciarPrograma() {
+    var n = 0;
+    var produto = 1;
+    while (n > 1) {
+        produto = produto * n;
+        n = n - 1;
+    }
+    return produto;
+}

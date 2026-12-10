@@ -1,0 +1,10 @@
+// Resultado esperado: -4. Os tres valores sao iguais e negativos.
+func iniciarPrograma() {
+    var a = -4;
+    var b = -4;
+    var c = -4;
+    var maior = a;
+    if (b > maior) { maior = b; }
+    if (c > maior) { maior = c; }
+    return maior;
+}

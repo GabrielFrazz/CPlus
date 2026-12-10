@@ -1,0 +1,10 @@
+// Resultado esperado: -14, pois (2 + 3) * (-3) - (-1) = -14.
+func iniciarPrograma() {
+    var a = 2;
+    var b = 3;
+    var c = -3;
+    var d = -1;
+    var resultado;
+    resultado = (a + b) * c - d;
+    return resultado;
+}
