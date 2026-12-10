@@ -1,0 +1,9 @@
+func iniciarPrograma() {
+    var a = 7;
+    var b = 12;
+    var c = 5;
+    var maior = a;
+    if (b > maior) { maior = b; }
+    if (c > maior) { maior = c; }
+    return maior;
+}

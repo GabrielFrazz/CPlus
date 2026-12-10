@@ -17,9 +17,14 @@ build/parser.tab.c build/parser.tab.h &: src/parser.y | build
 build/lex.yy.c: src/lexer.l build/parser.tab.h | build
 	$(FLEX) -o $@ $<
 
-cplus: build/parser.tab.c build/lex.yy.c src/main.c src/support.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) build/parser.tab.c build/lex.yy.c src/main.c $(LDFLAGS) -o $@
+COMPILER_SRC = src/main.c src/tree.c src/compiler.c src/assembly.c
 
+cplus: build/parser.tab.c build/lex.yy.c $(COMPILER_SRC) src/compiler.h src/support.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) build/parser.tab.c build/lex.yy.c $(COMPILER_SRC) $(LDFLAGS) -o $@
+
+
+test: cplus
+	python3 -B tests/run.py
 
 clean:
 	rm -f cplus cplus.exe build/parser.tab.c build/parser.tab.h build/parser.output build/lex.yy.c

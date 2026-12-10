@@ -5,6 +5,9 @@
 #include "parser.tab.h"
 #include "support.h"
 
+int keep_values = 1;
+#define VALUE(kind, text) (yylval = keep_values ? node(kind, text, yylineno) : NULL)
+
 int lexical_error = 0;
 static int opening_line = 1;
 static int fail_lexically(const char *message, int line);
@@ -36,7 +39,7 @@ WORD        [A-Za-z0-9_]+
 <STR>\"                   {
                               BEGIN(INITIAL);
                               yylloc.first_line = opening_line;
-                              return STRING_LITERAL;
+                              VALUE("unsupported", "string"); return STRING_LITERAL;
                           }
 <STR>\\[^\\"ntr\r\n]      { return fail_lexically("escape invalido na string", opening_line); }
 <STR>\\                   { return fail_lexically("escape incompleto na string", opening_line); }
@@ -55,16 +58,16 @@ WORD        [A-Za-z0-9_]+
 "return"                  { return RETURN; }
 "match"                   { return MATCH; }
 "default"                 { return DEFAULT; }
-"true"                    { return TRUE; }
-"false"                   { return FALSE; }
-"null"                    { return NULL_LIT; }
+"true"                    { VALUE("int", "1"); return TRUE; }
+"false"                   { VALUE("int", "0"); return FALSE; }
+"null"                    { VALUE("unsupported", "null"); return NULL_LIT; }
 "break"|"continue"|"defer" { return fail_lexically("palavra reservada para recurso nao suportado", yylineno); }
 
-{DIGIT}+\.{DIGIT}+        { return FLOAT_LITERAL; }
-{DIGIT}+                  { return INT_LITERAL; }
-{FUNCTION}                { return ID_FUNCAO; }
-{GLOBAL}                  { return ID_GLOBAL; }
-{LOCAL}                   { return ID_LOCAL; }
+{DIGIT}+\.{DIGIT}+        { VALUE("unsupported", "decimal"); return FLOAT_LITERAL; }
+{DIGIT}+                  { VALUE("int", copy_text(yytext)); return INT_LITERAL; }
+{FUNCTION}                { VALUE("id", copy_text(yytext)); return ID_FUNCAO; }
+{GLOBAL}                  { VALUE("id", copy_text(yytext)); return ID_GLOBAL; }
+{LOCAL}                   { VALUE("id", copy_text(yytext)); return ID_LOCAL; }
 {WORD}                    { return fail_lexically("identificador ou numero malformado", yylineno); }
 
 "++"|"--"|"|>"            { return fail_lexically("operador nao suportado", yylineno); }

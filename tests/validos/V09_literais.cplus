@@ -1,5 +1,4 @@
 func iniciarPrograma() {
-// comentário UTF-8
 var x = "ação \n \t \r \\ \" @ defer |>";
 /* comentário
  multilinha */

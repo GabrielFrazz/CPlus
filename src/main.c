@@ -5,7 +5,6 @@
 #include "parser.tab.h"
 #include "support.h"
 
-//Formata os lexamas
 void print_lexeme(FILE *stream, const char *text, int length)
 {
     if (!text || length == 0) {
@@ -64,20 +63,24 @@ const char *token_name(int token)
 static void usage(FILE *stream)
 {
     fputs("Uso: cplus arquivo.cplus\n"
+          "     cplus --check arquivo.cplus\n"
           "     cplus --tokens arquivo.cplus\n"
           "     cplus --help\n", stream);
 }
 
 int main(int argc, char **argv)
 {
-    int tokens_only = 0;
+    int tokens_only = 0, check_only = 0;
+    atexit(release_memory);
     const char *path;
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         usage(stdout);
         return 0;
     }
-    if (argc == 3 && strcmp(argv[1], "--tokens") == 0) {
-        tokens_only = 1;
+    if (argc == 3 && (strcmp(argv[1], "--tokens") == 0 || strcmp(argv[1], "--check") == 0)) {
+        tokens_only = strcmp(argv[1], "--tokens") == 0;
+        check_only = !tokens_only;
+        keep_values = !tokens_only;
         path = argv[2];
     } else if (argc == 2 && argv[1][0] != '-') {
         path = argv[1];
@@ -126,7 +129,8 @@ int main(int argc, char **argv)
     }
     if (lexical_error) return 1;
     if (result != 0) return 2;
-    if (!tokens_only) {
+    if (!tokens_only && !check_only) return compile_program(path);
+    if (check_only) {
         puts("Analise lexica concluida.\n"
              "Analise sintatica concluida.\n"
              "Programa reconhecido com sucesso.");

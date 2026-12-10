@@ -1,0 +1,9 @@
+func iniciarPrograma() {
+    var n = 5;
+    var produto = 1;
+    while (n > 1) {
+        produto = produto * n;
+        n = n - 1;
+    }
+    return produto;
+}

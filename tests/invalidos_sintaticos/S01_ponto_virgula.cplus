@@ -1,4 +1,5 @@
 func iniciarPrograma() {
 var valor = 10
+var valor1 = 11
 return 0;
 }
