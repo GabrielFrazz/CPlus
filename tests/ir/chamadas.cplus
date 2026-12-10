@@ -1,0 +1,6 @@
+var TOTAL = 1;
+func incrementarValor() { TOTAL = TOTAL + 1; return TOTAL; }
+func calcularSoma(a,b) { return a+b; }
+func iniciarPrograma() {
+    return calcularSoma(TOTAL, calcularSoma(incrementarValor(), TOTAL));
+}

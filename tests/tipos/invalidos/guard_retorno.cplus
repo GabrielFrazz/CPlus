@@ -1,0 +1,1 @@
+func iniciarPrograma() { guard (true) else return "erro"; return 1; }

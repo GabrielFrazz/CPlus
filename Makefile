@@ -18,8 +18,8 @@ build/parser.tab.c build/parser.tab.h &: src/parser.y | build
 build/lex.yy.c: src/lexer.l build/parser.tab.h | build
 	$(FLEX) -o $@ $<
 
-cplus: build/parser.tab.c build/lex.yy.c src/main.c src/support.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) build/parser.tab.c build/lex.yy.c src/main.c $(LDFLAGS) -o $@
+cplus: build/parser.tab.c build/lex.yy.c src/main.c src/support.h src/symbols.c src/symbols.h src/types.c src/types.h src/ir.c src/ir.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) build/parser.tab.c build/lex.yy.c src/main.c src/symbols.c src/types.c src/ir.c $(LDFLAGS) -o $@
 
 test: cplus
 	bash tests/run_tests.sh

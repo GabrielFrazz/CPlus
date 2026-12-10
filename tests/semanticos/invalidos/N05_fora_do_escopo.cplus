@@ -1,0 +1,4 @@
+func iniciarPrograma() {
+    { var interno = 1; }
+    return interno;
+}

@@ -1,0 +1,2 @@
+func calcularValor() { return 1; }
+func calcularValor() { return 2; }

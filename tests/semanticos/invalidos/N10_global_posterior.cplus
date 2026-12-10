@@ -1,0 +1,4 @@
+func iniciarPrograma() {
+    return TOTAL;
+}
+var TOTAL = 1;

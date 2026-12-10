@@ -1,0 +1,1 @@
+func iniciarPrograma() { return match (1) { 1 => "um", default => 0 }; }

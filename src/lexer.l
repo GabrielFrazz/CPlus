@@ -2,14 +2,20 @@
 %x STR COMMENT
 
 %{
+#include <stdlib.h>
+#include <string.h>
 #include "parser.tab.h"
 #include "support.h"
 
 int lexical_error = 0;
+int memory_error = 0;
 static int opening_line = 1;
 static int fail_lexically(const char *message, int line);
+static int token_with_text(int token);
 
+/* Tokens sem atributo também passam aqui; não reutilizar o valor anterior. */
 #define YY_USER_ACTION \
+    yylval.text = NULL; \
     yylloc.first_line = yylloc.last_line = yylineno;
 %}
 
@@ -37,7 +43,7 @@ WORD        [A-Za-z0-9_]+
 <STR>\"                   {
                               BEGIN(INITIAL);
                               yylloc.first_line = opening_line;
-                              return STRING_LITERAL;
+                              return token_with_text(STRING_LITERAL);
                           }
 <STR>\\[^\\"ntr\r\n]      { return fail_lexically("escape invalido na string", opening_line); }
 <STR>\\                   { return fail_lexically("escape incompleto na string", opening_line); }
@@ -56,16 +62,16 @@ WORD        [A-Za-z0-9_]+
 "return"                  { return RETURN; }
 "match"                   { return MATCH; }
 "default"                 { return DEFAULT; }
-"true"                    { return TRUE; }
-"false"                   { return FALSE; }
-"null"                    { return NULL_LIT; }
+"true"                    { return token_with_text(TRUE); }
+"false"                   { return token_with_text(FALSE); }
+"null"                    { return token_with_text(NULL_LIT); }
 "break"|"continue"|"defer" { return fail_lexically("palavra reservada para recurso nao suportado", yylineno); }
 
-{DIGIT}+\.{DIGIT}+        { return FLOAT_LITERAL; }
-{DIGIT}+                  { return INT_LITERAL; }
-{FUNCTION}                { return ID_FUNCAO; }
-{GLOBAL}                  { return ID_GLOBAL; }
-{LOCAL}                   { return ID_LOCAL; }
+{DIGIT}+\.{DIGIT}+        { return token_with_text(FLOAT_LITERAL); }
+{DIGIT}+                  { return token_with_text(INT_LITERAL); }
+{FUNCTION}                { return token_with_text(ID_FUNCAO); }
+{GLOBAL}                  { return token_with_text(ID_GLOBAL); }
+{LOCAL}                   { return token_with_text(ID_LOCAL); }
 {WORD}                    { return fail_lexically("identificador ou numero malformado", yylineno); }
 
 "++"|"--"|"|>"            { return fail_lexically("operador nao suportado", yylineno); }
@@ -80,12 +86,28 @@ WORD        [A-Za-z0-9_]+
 [=+*/%<>!(){};,\-]        { return (unsigned char) yytext[0]; }
 
 .                         { return fail_lexically("caractere inesperado", yylineno); }
-<<EOF>>                   { yylloc.first_line = yylloc.last_line = yylineno; return 0; }
+<<EOF>>                   { yylval.text = NULL; yylloc.first_line = yylloc.last_line = yylineno; return 0; }
 
 %%
 
+/* yytext pertence ao Flex. A cópia passa a pertencer ao consumidor do token. */
+static int token_with_text(int token)
+{
+    yylval.text = malloc((size_t) yyleng + 1);
+    if (!yylval.text) {
+        memory_error = 1;
+        fprintf(stderr, "Erro interno na linha %d: memoria insuficiente para copiar lexema.\n",
+                yylloc.first_line);
+        return INVALID;
+    }
+    memcpy(yylval.text, yytext, (size_t) yyleng);
+    yylval.text[yyleng] = '\0';
+    return token;
+}
+
 static int fail_lexically(const char *message, int line)
 {
+    yylval.text = NULL;
     lexical_error = 1;
     yylloc.first_line = line;
     fprintf(stderr, "Erro lexico na linha %d: %s; proximo de ", line, message);

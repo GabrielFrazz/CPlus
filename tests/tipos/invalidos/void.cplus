@@ -1,0 +1,2 @@
+func executarAcao() {}
+func iniciarPrograma() { var x = executarAcao(); }

@@ -1,0 +1,2 @@
+func calcularSoma(a, b) { return a + b; }
+func iniciarPrograma() { return calcularSoma(1); }

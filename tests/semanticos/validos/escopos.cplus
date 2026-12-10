@@ -1,0 +1,28 @@
+var TOTAL = 0;
+
+func calcularValor(x) {
+    var i = 0;
+    {
+        var x = x;
+        x = x + 1;
+    }
+    { var x = 2; }
+    while (i < 3) {
+        var parcial = x;
+        TOTAL = parcial;
+        i = i + 1;
+    }
+    if (x > 0) {
+        return calcularValor(x - 1);
+    } else {
+        var parcial = 0;
+    }
+    while (false) { var parcial = x; }
+    if (x == 0) { return TOTAL; }
+    return x;
+}
+
+func iniciarPrograma() {
+    var x = calcularValor(1);
+    return x;
+}

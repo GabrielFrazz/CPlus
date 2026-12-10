@@ -1,0 +1,9 @@
+func validarValor() { return true; }
+func iniciarPrograma() {
+    var x = 0;
+    if (false && validarValor()) { x = 1; } else { x = 2; }
+    if (true || validarValor()) {
+        if (x == 1) { x = 3; } else { x = 4; }
+    }
+    return x;
+}

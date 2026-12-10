@@ -4,8 +4,9 @@
 #include <sys/stat.h>
 #include "parser.tab.h"
 #include "support.h"
+#include "symbols.h"
+#include "ir.h"
 
-/* Escapar controles mantém cada diagnóstico/token em uma única linha. */
 void print_lexeme(FILE *stream, const char *text, int length)
 {
     if (!text || length == 0) {
@@ -64,20 +65,25 @@ const char *token_name(int token)
 static void usage(FILE *stream)
 {
     fputs("Uso: cplus arquivo.cplus\n"
+          "     cplus --syntax arquivo.cplus\n"
           "     cplus --tokens arquivo.cplus\n"
-          "     cplus --help\n", stream);
+          "     cplus --help\n"
+          "Sem opcao: verifica o programa e mostra quadruplas.\n"
+          "--syntax: verifica somente lexico e sintaxe (TP1).\n", stream);
 }
 
 int main(int argc, char **argv)
 {
     int tokens_only = 0;
+    int syntax_only = 0;
     const char *path;
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         usage(stdout);
         return 0;
     }
-    if (argc == 3 && strcmp(argv[1], "--tokens") == 0) {
-        tokens_only = 1;
+    if (argc == 3 && (strcmp(argv[1], "--tokens") == 0 || strcmp(argv[1], "--syntax") == 0)) {
+        tokens_only = strcmp(argv[1], "--tokens") == 0;
+        syntax_only = strcmp(argv[1], "--syntax") == 0;
         path = argv[2];
     } else if (argc == 2 && argv[1][0] != '-') {
         path = argv[1];
@@ -103,33 +109,47 @@ int main(int argc, char **argv)
         return 3;
     }
 
+    ir_begin(!syntax_only && !tokens_only);
     int result = 0;
     if (tokens_only) {
         int token;
-        while ((token = yylex()) != 0 && !lexical_error) {
+        while ((token = yylex()) != 0 && !lexical_error && !memory_error) {
             printf("%d\t%s\t", yylloc.first_line, token_name(token));
-            print_lexeme(stdout, yytext, yyleng);
+            print_lexeme(stdout, yylval.text ? yylval.text : yytext, yyleng);
             putchar('\n');
+            /* Sem yyparse, o main é responsável pelo atributo recebido. */
+            free(yylval.text);
+            yylval.text = NULL;
         }
     } else {
         const char *trace = getenv("CPLUS_TRACE");
         yydebug = trace && strcmp(trace, "1") == 0;
+        types_begin(!syntax_only);
+        symbols_begin(!syntax_only);
         result = yyparse();
+        if (result == 0) types_finish();
     }
     int input_error = ferror(yyin);
+    if (!tokens_only && !syntax_only && !input_error && !result &&
+        !lexical_error && !memory_error && !semantic_error) ir_print(stdout);
     fclose(yyin);
     yylex_destroy();
+    ir_clear();
+    types_clear();
+    symbols_clear();
 
     if (input_error) {
         fputs("Erro de arquivo: falha durante a leitura.\n", stderr);
         return 3;
     }
+    if (memory_error) return 3;
     if (lexical_error) return 1;
+    if (semantic_error) return 4;
     if (result != 0) return 2;
     if (!tokens_only) {
-        puts("Analise lexica concluida.\n"
-             "Analise sintatica concluida.\n"
-             "Programa reconhecido com sucesso.");
+        puts("Analise lexica concluida.\nAnalise sintatica concluida.");
+        if (!syntax_only) puts("Verificacao semantica concluida.");
+        puts("Programa reconhecido com sucesso.");
     }
     return 0;
 }

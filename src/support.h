@@ -9,6 +9,7 @@ extern char *yytext;
 extern int yyleng;
 extern int yylineno;
 extern int lexical_error;
+extern int memory_error;
 
 int yylex(void);
 int yylex_destroy(void);

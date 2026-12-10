@@ -1,0 +1,4 @@
+func iniciarPrograma() {
+    quantidade = 1;
+    var quantidade;
+}

@@ -1,0 +1,12 @@
+func iniciarPrograma() {
+    var fim = 1;
+    var passo = -2;
+    var i;
+    var soma = 0;
+    for (i in 5..fim step passo) {
+        soma = soma + i;
+        fim = 8;
+        passo = 1;
+    }
+    return soma;
+}

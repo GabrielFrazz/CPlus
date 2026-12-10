@@ -1,0 +1,6 @@
+func calcularFalha() { return 9; }
+func calcularValor(ok) {
+    guard (ok) else return calcularFalha();
+    return 1;
+}
+func iniciarPrograma() { return calcularValor(true) + calcularValor(false); }

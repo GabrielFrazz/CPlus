@@ -1,0 +1,7 @@
+0 | func | iniciarPrograma@1 | 0 | inteiro
+1 | * | 3 | 4 | _t1
+2 | + | 2 | _t1 | _t2
+3 | = | _t2 | _ | x@2
+4 | = | x@2 | _ | _t3
+5 | return | _t3 | _ | _
+6 | endfunc | iniciarPrograma@1 | _ | _

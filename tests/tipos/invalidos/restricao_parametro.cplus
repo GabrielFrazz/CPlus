@@ -1,0 +1,2 @@
+func calcularValor(a) { return a + 1; }
+func iniciarPrograma() { return calcularValor("texto"); }

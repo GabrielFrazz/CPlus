@@ -1,0 +1,14 @@
+0 | func | iniciarPrograma@1 | 0 | inteiro
+1 | = | 0 | _ | x@2
+2 | label | _ | _ | _L1
+3 | = | x@2 | _ | _t1
+4 | < | _t1 | 2 | _t2
+5 | ifFalse | _t2 | _ | _L2
+6 | = | x@2 | _ | _t3
+7 | + | _t3 | 1 | _t4
+8 | = | _t4 | _ | x@2
+9 | goto | _ | _ | _L1
+10 | label | _ | _ | _L2
+11 | = | x@2 | _ | _t5
+12 | return | _t5 | _ | _
+13 | endfunc | iniciarPrograma@1 | _ | _

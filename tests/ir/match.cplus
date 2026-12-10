@@ -1,0 +1,11 @@
+var CHAMADAS = 0;
+func incrementarValor() { CHAMADAS = CHAMADAS + 1; return CHAMADAS; }
+func iniciarPrograma() {
+    var valor = match (incrementarValor()) {
+        -1 => incrementarValor(),
+        1 => match ("x") { "y" => 3, default => 4 },
+        1 => incrementarValor(),
+        default => incrementarValor(),
+    };
+    return valor + CHAMADAS;
+}

@@ -1,0 +1,3 @@
+func calcularValor(x) {
+    var x = 1;
+}
